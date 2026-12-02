@@ -119,7 +119,20 @@ data "terraform_remote_state" "legacy_bi" {
 			Expected: helper.Issues{},
 		},
 		{
-			Name: "spacelift legacy key with spacelift name - no issue",
+			Name: "spacelift legacy key with spacelift_bootstrap name - no issue",
+			Content: `
+data "terraform_remote_state" "spacelift_bootstrap" {
+  backend = "s3"
+  config = {
+    bucket = "lucid-terraform-gov"
+    key    = "spacelift"
+    region = "us-gov-west-1"
+  }
+}`,
+			Expected: helper.Issues{},
+		},
+		{
+			Name: "spacelift legacy key with spacelift name - issue",
 			Content: `
 data "terraform_remote_state" "spacelift" {
   backend = "s3"
@@ -129,10 +142,20 @@ data "terraform_remote_state" "spacelift" {
     region = "us-gov-west-1"
   }
 }`,
-			Expected: helper.Issues{},
+			Expected: helper.Issues{
+				{
+					Rule:    &TerraformRemoteStateNamingRule{},
+					Message: `local name "spacelift" references legacy key "spacelift" and must start with the prefix "legacy_"`,
+					Range: hcl.Range{
+						Filename: "resource.tf",
+						Start:    hcl.Pos{Line: 2, Column: 1},
+						End:      hcl.Pos{Line: 2, Column: 42},
+					},
+				},
+			},
 		},
 		{
-			Name: "spacelift legacy key with spacelift_app name - no issue",
+			Name: "spacelift legacy key with spacelift_app name - issue",
 			Content: `
 data "terraform_remote_state" "spacelift_app" {
   backend = "s3"
@@ -142,10 +165,20 @@ data "terraform_remote_state" "spacelift_app" {
     region = "us-gov-west-1"
   }
 }`,
-			Expected: helper.Issues{},
+			Expected: helper.Issues{
+				{
+					Rule:    &TerraformRemoteStateNamingRule{},
+					Message: `local name "spacelift_app" references legacy key "spacelift" and must start with the prefix "legacy_"`,
+					Range: hcl.Range{
+						Filename: "resource.tf",
+						Start:    hcl.Pos{Line: 2, Column: 1},
+						End:      hcl.Pos{Line: 2, Column: 46},
+					},
+				},
+			},
 		},
 		{
-			Name: "spacelift legacy key with spacelift_install name - no issue",
+			Name: "spacelift legacy key with spacelift_install name - issue",
 			Content: `
 data "terraform_remote_state" "spacelift_install" {
   backend = "s3"
@@ -155,7 +188,17 @@ data "terraform_remote_state" "spacelift_install" {
     region = "us-gov-west-1"
   }
 }`,
-			Expected: helper.Issues{},
+			Expected: helper.Issues{
+				{
+					Rule:    &TerraformRemoteStateNamingRule{},
+					Message: `local name "spacelift_install" references legacy key "spacelift" and must start with the prefix "legacy_"`,
+					Range: hcl.Range{
+						Filename: "resource.tf",
+						Start:    hcl.Pos{Line: 2, Column: 1},
+						End:      hcl.Pos{Line: 2, Column: 50},
+					},
+				},
+			},
 		},
 		{
 			Name: "account legacy key with account name - no issue",
